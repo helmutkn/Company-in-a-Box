@@ -1596,17 +1596,19 @@ If you edit the `.service` file itself, run `systemctl --user daemon-reload` bef
 ```
 nanobot/
 ├── agent/          # 🧠 Core agent logic
-│   ├── loop.py     #    Agent loop (LLM ↔ tool execution)
+│   ├── loop.py     #    Agent loop (LLM ↔ tool execution, optional MCP)
 │   ├── context.py  #    Prompt builder
-│   ├── memory.py   #    Persistent memory
+│   ├── memory.py   #    Persistent memory + consolidation
 │   ├── skills.py   #    Skills loader
-│   ├── subagent.py #    Background task execution
-│   └── tools/      #    Built-in tools (incl. spawn)
+│   ├── subagent.py #    Background task execution (spawn)
+│   └── tools/      #    Built-in tools (fs, shell, web, message, spawn, cron, MCP client)
 ├── skills/         # 🎯 Bundled skills (github, weather, tmux...)
+├── templates/      # 📄 Default workspace bootstrap (AGENTS.md, MEMORY.md, …)
 ├── channels/       # 📱 Chat channel integrations (supports plugins)
 ├── bus/            # 🚌 Message routing
 ├── cron/           # ⏰ Scheduled tasks
 ├── heartbeat/      # 💓 Proactive wake-up
+├── security/       # 🛡️ Network guards (e.g. web_fetch SSRF checks)
 ├── providers/      # 🤖 LLM providers (OpenRouter, etc.)
 ├── session/        # 💬 Conversation sessions
 ├── config/         # ⚙️ Configuration
@@ -1628,11 +1630,13 @@ PRs welcome! The codebase is intentionally small and readable. 🤗
 
 **Roadmap** — Pick an item and [open a PR](https://github.com/HKUDS/nanobot/pulls)!
 
-- [ ] **Multi-modal** — See and hear (images, voice, video)
-- [ ] **Long-term memory** — Never forget important context
-- [ ] **Better reasoning** — Multi-step planning and reflection
-- [ ] **More integrations** — Calendar and more
-- [ ] **Self-improvement** — Learn from feedback and mistakes
+Status below reflects the **current codebase** (what exists vs. what is still worth building).
+
+- [ ] **Multi-modal** — **Partially shipped:** `read_file` / `web_fetch` can return image content to the model; the `message` tool can send user-visible **media** (images, documents, audio, video). **Still open:** first-class voice I/O in channels, richer video understanding, consistent multi-modal UX across all providers.
+- [ ] **Long-term memory** — **Baseline shipped:** workspace `memory/MEMORY.md` + `memory/HISTORY.md`, injected into context, with **MemoryConsolidator** / `save_memory`-style consolidation. **Still open:** semantic retrieval (RAG), ranking/pruning at scale, stronger cross-session or multi-workspace memory.
+- [ ] **Better reasoning** — **Partially shipped:** multi-turn agent loop (many tool iterations), **spawn** subagents for parallel/background work, cron + heartbeat for deferred work. **Still open:** explicit plan / review modes, structured self-critique, stronger task decomposition UX.
+- [ ] **More integrations** — **Strong coverage:** many built-in **channels**, **MCP** (external tools as native tools), channel **plugins** ([plugin guide](./docs/CHANNEL_PLUGIN_GUIDE.md)). **Still open:** calendar and other domain-specific first-class integrations beyond MCP/skills.
+- [ ] **Self-improvement** — **Narrow baseline:** post-run **evaluation** (`evaluate_response`) for heartbeat/cron to decide user notifications — not full autonomous learning. **Still open:** learning from explicit user feedback, mistake logs, automated prompt/skill tuning.
 
 ### Contributors
 
