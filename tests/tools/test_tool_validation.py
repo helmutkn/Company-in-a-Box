@@ -1,3 +1,5 @@
+import shlex
+import sys
 from typing import Any
 
 from nanobot.agent.tools.base import Tool
@@ -380,9 +382,10 @@ async def test_exec_head_tail_truncation() -> None:
     """Long output should preserve both head and tail."""
     tool = ExecTool()
     # Generate output that exceeds _MAX_OUTPUT (10_000 chars)
-    # Use python to generate output to avoid command line length limits
+    # Use the test runner's Python (PATH may not expose `python`).
+    cmd = "print('A' * 6000 + chr(10) + 'B' * 6000)"
     result = await tool.execute(
-        command="python -c \"print('A' * 6000 + '\\n' + 'B' * 6000)\""
+        command=f"{shlex.quote(sys.executable)} -c {shlex.quote(cmd)}"
     )
     assert "chars truncated" in result
     # Head portion should start with As
